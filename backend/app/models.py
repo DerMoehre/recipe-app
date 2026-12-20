@@ -32,11 +32,11 @@ class Recipe(Base):
         ),
     )
 
-    id = Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
-    name = Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
-    description = Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    instructions = Mapped[list[str]] = mapped_column(JSONType, nullable=False)
-    sauce_instructions = Mapped[list[str]] = mapped_column(JSONType, nullable=True, default=list)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
+    name: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    instructions: Mapped[list[str]] = mapped_column(JSONType, nullable=False)
+    sauce_instructions: Mapped[Optional[list[str]]] = mapped_column(JSONType, nullable=True, default=list)
 
     calories: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     prep_time: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
@@ -82,7 +82,7 @@ class Ingredient(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
     name: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
 
-    recipe_ingredients = Mapped[list["RecipeIngredient"]] = relationship(
+    recipe_ingredients: Mapped[list["RecipeIngredient"]] = relationship(
         back_populates="ingredient"
     )
 
@@ -115,7 +115,7 @@ class RecipeIngredient(Base):
 
     recipe_id: Mapped[str] = mapped_column(String(36), ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True)
     ingredient_id: Mapped[str] = mapped_column(String(36), ForeignKey("ingredients.id", ondelete="RESTRICT"), primary_key=True)
-    unit_id: Mapped[str] = mapped_column(String(36), ForeignKey("units.id", ondelete="SET NULL"), nullable=True)
+    unit_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("units.id", ondelete="SET NULL"), nullable=True)
     quantity: Mapped[float] = mapped_column(Float, nullable=False)
 
     recipe: Mapped["Recipe"] = relationship(
@@ -124,7 +124,7 @@ class RecipeIngredient(Base):
     ingredient: Mapped["Ingredient"] = relationship(
         back_populates="recipe_ingredients"
     )
-    unit: Mapped["Unit"] = relationship(
+    unit: Mapped[Optional["Unit"]] = relationship(
         back_populates="recipe_ingredients"
     )
 
@@ -141,28 +141,23 @@ class MealPlanEntry(Base):
     __tablename__ = "meal_plan_entries"
     __table_args__ = (
         CheckConstraint(
-            "meal_type IN ('breakfast', 'lunch', 'dinner', 'snack')",
+            "meal_type IN ('Frühstück', 'Mittag', 'Abend', 'Snack')",
             name="ck_meal_plan_meal_type",
         ),
         CheckConstraint(
-            "status IN ('planned', 'cooked', 'skipped')",
+            "status IN ('geplant', 'gekocht', 'ausgelassen')",
             name="ck_meal_plan_status",
         ),
         Index("ix_meal_plan_date_status", "planned_date", "status"),
     )
-    id: Mapped[str] = mapped_column(String(36), primary_key=True,
-    default=_new_uuid)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
     recipe_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("recipes.id", ondelete="CASCADE"), index=True,
-        nullable=False
+        String(36), ForeignKey("recipes.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    planned_date: Mapped[date] = mapped_column(Date, index=True,
-    nullable=False)
-    meal_type: Mapped[str] = mapped_column(String(20), nullable=False,
-    default="dinner")
+    planned_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    meal_type: Mapped[str] = mapped_column(String(20), nullable=False, default="Abend")
     servings: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    status: Mapped[str] = mapped_column(String(20), nullable=False,
-    default="planned")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="geplant")
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -173,8 +168,7 @@ class MealPlanEntry(Base):
         onupdate=func.now(),
         nullable=False,
     )
-    recipe: Mapped["Recipe"] =
-    relationship(back_populates="meal_plan_entries")
+    recipe: Mapped["Recipe"] = relationship(back_populates="meal_plan_entries")
     cook_log: Mapped[Optional["CookLog"]] = relationship(
         back_populates="meal_plan_entry", uselist=False
     )
