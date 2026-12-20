@@ -1,14 +1,40 @@
-version: '3.8'
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: recipe-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-recipe_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-recipe_password}
+      POSTGRES_DB: ${POSTGRES_DB:-recipe_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-recipe_user} -d ${POSTGRES_DB:-recipe_db}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - recipe_network
   backend:
     build: ./backend
     container_name: recipe-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://recipe_user:recipe_password@db:5432/recipe_db}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:4200"]}
+      ENABLE_DEV_ENDPOINTS: ${ENABLE_DEV_ENDPOINTS:-true}
     ports:
-      - "8000:8000" # Beispielport für FastAPI
+      - "8000:8000"
     volumes:
       - ./backend:/app
     networks:
       - recipe_network
 
+volumes:
+  pgdata:
 networks:
   recipe_network:
