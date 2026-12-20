@@ -1,16 +1,18 @@
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
-import os
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from .config import get_settings
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./app.db")
+settings = get_settings()
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
-
+class Base(DeclarativeBase):
+    pass
 
 def get_db():
     db = SessionLocal()
