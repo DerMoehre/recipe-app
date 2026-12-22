@@ -2,16 +2,16 @@ from sqlalchemy.orm import Session, selectinload
 from .database import Base, engine
 from . import models
 from .schemas import (
-    Ingredient, 
+    IngredientBase, 
     IngredientCreate, 
     IngredientUpdate,
-    Unit,
+    UnitBase,
     UnitCreate,
     UnitUpdate,
-    Tag,
+    TagBase,
     TagCreate,
     TagUpdate,
-    Recipe,
+    RecipeBase,
     RecipeCreate
 )
 from fastapi import HTTPException

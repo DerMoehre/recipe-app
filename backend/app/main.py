@@ -5,16 +5,16 @@ from .database import Base, engine, get_db
 from . import initial_setup
 from . import routes
 from .schemas import (
-    Ingredient, 
+    IngredientBase, 
     IngredientCreate, 
     IngredientUpdate,
-    Unit,
+    UnitBase,
     UnitCreate,
     UnitUpdate,
-    Tag,
+    TagBase,
     TagCreate,
     TagUpdate,
-    Recipe,
+    RecipeBase,
     RecipeCreate
 )
 
@@ -33,12 +33,12 @@ def delete_db(db: Session = Depends(get_db)):
 
 
 # --- INGREDIENTS ---
-@app.post("/ingridients/", response_model=Ingredient, tags=["Ingredients"])
+@app.post("/ingridients/", response_model=IngredientBase, tags=["Ingredients"])
 def create_ingredient(ingredient: IngredientCreate, db: Session = Depends(get_db)):
     return routes.create_ingredient(db=db, ingredient=ingredient)
 
 
-@app.get("/ingridients/{ingredient_id}", response_model=Ingredient, tags=["Ingredients"])
+@app.get("/ingridients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
 def read_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     db_ingredient = routes.get_ingredient(db=db, ingredient_id=ingredient_id)
     if not db_ingredient:
@@ -46,12 +46,12 @@ def read_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     return db_ingredient
 
 
-@app.get("/ingridients/", response_model=list[Ingredient], tags=["Ingredients"])
+@app.get("/ingridients/", response_model=list[IngredientBase], tags=["Ingredients"])
 def read_ingredients(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return routes.get_all_ingredients(db=db, skip=skip, limit=limit)
 
 
-@app.put("/ingridients/{ingredient_id}", response_model=Ingredient, tags=["Ingredients"])
+@app.put("/ingridients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
 def update_ingredient(
     ingredient_id: str, ingredient: IngredientUpdate, db: Session = Depends(get_db)
 ):
@@ -63,7 +63,7 @@ def update_ingredient(
     return updated_ingredient
 
 
-@app.delete("/ingridients/{ingredient_id}", response_model=Ingredient, tags=["Ingredients"])
+@app.delete("/ingridients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
 def delete_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     deleted_ingredient = routes.delete_ingredient(db=db, ingredient_id=ingredient_id)
     if not deleted_ingredient:
@@ -71,12 +71,12 @@ def delete_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     return deleted_ingredient
 
 # --- UNITS ---
-@app.post("/units/", response_model=Unit, tags=["Units"])
+@app.post("/units/", response_model=UnitBase, tags=["Units"])
 def create_unit(unit: UnitCreate, db: Session = Depends(get_db)):
     return routes.create_unit(db=db, unit=unit)
 
 
-@app.get("/units/{unit_id}", response_model=Unit, tags=["Units"])
+@app.get("/units/{unit_id}", response_model=UnitBase, tags=["Units"])
 def read_unit(unit_id: str, db: Session = Depends(get_db)):
     db_unit = routes.get_unit(db=db, unit_id=unit_id)
     if not db_unit:
@@ -84,12 +84,12 @@ def read_unit(unit_id: str, db: Session = Depends(get_db)):
     return db_unit
 
 
-@app.get("/units/", response_model=list[Unit], tags=["Units"])
+@app.get("/units/", response_model=list[UnitBase], tags=["Units"])
 def read_units(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return routes.get_all_units(db=db, skip=skip, limit=limit)
 
 
-@app.put("/units/{unit_id}", response_model=Unit, tags=["Units"])
+@app.put("/units/{unit_id}", response_model=UnitBase, tags=["Units"])
 def update_unit(
     unit_id: str, unit: UnitUpdate, db: Session = Depends(get_db)
 ):
@@ -101,7 +101,7 @@ def update_unit(
     return updated_unit
 
 
-@app.delete("/units/{unit_id}", response_model=Unit, tags=["Units"])
+@app.delete("/units/{unit_id}", response_model=UnitBase, tags=["Units"])
 def delete_unit(unit_id: str, db: Session = Depends(get_db)):
     deleted_unit = routes.delete_unit(db=db, unit_id=unit_id)
     if not deleted_unit:
@@ -109,12 +109,12 @@ def delete_unit(unit_id: str, db: Session = Depends(get_db)):
     return deleted_unit
 
 # --- TAGS ---
-@app.post("/tags/", response_model=Tag, tags=["Tags"])
+@app.post("/tags/", response_model=TagBase, tags=["Tags"])
 def create_tag(tag: TagCreate, db: Session = Depends(get_db)):
     return routes.create_tag(db=db, tag=tag)
 
 
-@app.get("/tags/{tag_id}", response_model=Tag, tags=["Tags"])
+@app.get("/tags/{tag_id}", response_model=TagBase, tags=["Tags"])
 def read_tag(tag_id: str, db: Session = Depends(get_db)):
     db_tag = routes.get_tag(db=db, tag_id=tag_id)
     if not db_tag:
@@ -122,11 +122,11 @@ def read_tag(tag_id: str, db: Session = Depends(get_db)):
     return db_tag
 
 
-@app.get("/tags/", response_model=list[Tag], tags=["Tags"])
+@app.get("/tags/", response_model=list[TagBase], tags=["Tags"])
 def read_tags(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return routes.get_all_tags(db=db, skip=skip, limit=limit)
 
-@app.put("/tags/{tag_id}", response_model=Tag, tags=["Tags"])
+@app.put("/tags/{tag_id}", response_model=TagBase, tags=["Tags"])
 def update_tag(
     tag_id: str, tag: TagUpdate, db: Session = Depends(get_db)
 ):
@@ -138,7 +138,7 @@ def update_tag(
     return updated_tag
 
 
-@app.delete("/tags/{tag_id}", response_model=Tag, tags=["Tags"])
+@app.delete("/tags/{tag_id}", response_model=TagBase, tags=["Tags"])
 def delete_tag(tag_id: str, db: Session = Depends(get_db)):
     deleted_tag = routes.delete_tag(db=db, tag_id=tag_id)
     if not deleted_tag:
@@ -146,18 +146,18 @@ def delete_tag(tag_id: str, db: Session = Depends(get_db)):
     return deleted_tag
 
 # --- RECIPES ---
-@app.post("/recipes/", response_model=Recipe, tags=["Recipes"])
+@app.post("/recipes/", response_model=RecipeBase, tags=["Recipes"])
 def create_recipe(recipe: RecipeCreate, db: Session = Depends(get_db)):
     return routes.create_recipe(db=db, recipe=recipe)
 
 
-@app.get("/recipes/{recipe_id}", response_model=Recipe, tags=["Recipes"])
+@app.get("/recipes/{recipe_id}", response_model=RecipeBase, tags=["Recipes"])
 def read_recipe(recipe_id: str, db: Session = Depends(get_db)):
     db_recipe = routes.get_recipe(db=db, recipe_id=recipe_id)
     if not db_recipe:
         raise HTTPException(status_code=404, detail="Rezept nicht gefunden")
     return db_recipe
 
-@app.get("/recipes/", response_model=list[Recipe], tags=["Recipes"])
+@app.get("/recipes/", response_model=list[RecipeBase], tags=["Recipes"])
 def read_all_recipes(skip: int= 0, limit: int = 100, db: Session = Depends(get_db)):
     return routes.get_all_recipes(db=db, skip=skip, limit=limit)
