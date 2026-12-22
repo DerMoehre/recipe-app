@@ -21,15 +21,6 @@ from .schemas import (
 app = FastAPI()
 
 
-def create_tables():
-    Base.metadata.create_all(bind=engine)
-
-
-@app.on_event("startup")
-async def startup_event():
-    create_tables()
-
-
 # --- INITIAL SETUP ---
 @app.post("/init-db", tags=["Initial Setup"])
 def init_db(db: Session = Depends(get_db)):
