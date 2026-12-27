@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
+from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, engine, get_db
+from .config import get_settings
 
 from . import initial_setup
 from . import routes
@@ -20,25 +22,37 @@ from .schemas import (
 
 app = FastAPI()
 
+settings = get_settings()
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # --- INITIAL SETUP ---
 @app.post("/init-db", tags=["Initial Setup"])
 def init_db(db: Session = Depends(get_db)):
-    return initial_setup.create_dummy_data(db)
+    if settings.enable_dev_endpoints:
+        return initial_setup.create_dummy_data(db)
 
 
 @app.post("/delete-db", tags=["Initial Setup"])
 def delete_db(db: Session = Depends(get_db)):
-    return initial_setup.delete_all_dummy_data(db)
+    if settings.enable_dev_endpoints:
+        return initial_setup.delete_all_dummy_data(db)
 
 
 # --- INGREDIENTS ---
-@app.post("/ingridients/", response_model=IngredientBase, tags=["Ingredients"])
+@app.post("/ingredients/", response_model=IngredientBase, tags=["Ingredients"])
 def create_ingredient(ingredient: IngredientCreate, db: Session = Depends(get_db)):
     return routes.create_ingredient(db=db, ingredient=ingredient)
 
 
-@app.get("/ingridients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
+@app.get("/ingredients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
 def read_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     db_ingredient = routes.get_ingredient(db=db, ingredient_id=ingredient_id)
     if not db_ingredient:
@@ -46,12 +60,12 @@ def read_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     return db_ingredient
 
 
-@app.get("/ingridients/", response_model=list[IngredientBase], tags=["Ingredients"])
+@app.get("/ingredients/", response_model=list[IngredientBase], tags=["Ingredients"])
 def read_ingredients(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return routes.get_all_ingredients(db=db, skip=skip, limit=limit)
 
 
-@app.put("/ingridients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
+@app.put("/ingredients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
 def update_ingredient(
     ingredient_id: str, ingredient: IngredientUpdate, db: Session = Depends(get_db)
 ):
@@ -63,7 +77,7 @@ def update_ingredient(
     return updated_ingredient
 
 
-@app.delete("/ingridients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
+@app.delete("/ingredients/{ingredient_id}", response_model=IngredientBase, tags=["Ingredients"])
 def delete_ingredient(ingredient_id: str, db: Session = Depends(get_db)):
     deleted_ingredient = routes.delete_ingredient(db=db, ingredient_id=ingredient_id)
     if not deleted_ingredient:
